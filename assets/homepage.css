@@ -308,14 +308,20 @@ body {
 
   .zw-page-shell {
     container-type: inline-size;
+    /* Recover outer whitespace first; trim internal gaps only on shorter screens. */
+    --zw-outside: clamp(1.5rem, calc(100vh - 43rem), 9.75rem);
+    --zw-trim: clamp(0px, calc((48rem - 100vh) * .13), 1.5rem);
+    --zw-tight: clamp(0px, calc((38rem - 100vh) * .12), .48rem);
+    --zw-action-trim: min(calc(.75 * var(--zw-tight)), .2rem);
+    padding-block: calc(var(--zw-outside) * .4359) calc(var(--zw-outside) * .5641);
   }
 
   .zw-profile {
     --zw-right-width: min(680px, 100cqi - 270px - var(--zw-column-gap));
     --zw-sidebar-bio-size: min(1.0625rem, calc(var(--zw-right-width) * .02495));
-    /* Keep the shared desktop sidebar baseline when the bio text changes. */
+    /* Match the four closed paper rows on both pages, independent of open details. */
     align-self: start;
-    min-block-size: calc(39.217rem + 3.3 * var(--zw-sidebar-bio-size));
+    min-block-size: calc(39.217rem + 3.3 * var(--zw-sidebar-bio-size) - 5.3 * var(--zw-trim) - 2 * var(--zw-tight) - 4 * var(--zw-action-trim));
   }
 
   .zw-research {
@@ -326,16 +332,36 @@ body {
 
   .zw-bio {
     font-size: min(1.0625rem, 2.32cqi);
+    margin-bottom: calc(2.4rem - var(--zw-trim));
     text-wrap: balance;
   }
 
   .zw-research section + section {
-    margin-top: auto;
-    padding-top: 2.85rem;
+    /* Fixed for this viewport: opening a disclosure cannot consume the section gap. */
+    margin-top: 0;
+    padding-top: calc(2.85rem + 3.3 * (min(1.0625rem, 2.495cqi) - min(1.0625rem, 2.32cqi)) - var(--zw-trim));
   }
+  .zw-section-title {
+    margin-block: calc(.83em - var(--zw-tight)) calc(1.5rem - .65 * var(--zw-trim));
+  }
+  .zw-paper:not(:last-child) { margin-bottom: calc(2.15rem - var(--zw-trim)); }
+  .zw-paper-actions { margin-top: calc(.48rem - var(--zw-action-trim)); }
+  .zw-headshot-frame { margin-bottom: calc(1.55rem - .65 * var(--zw-trim)); }
+  .zw-home h1 { margin-bottom: calc(1.05rem - .55 * var(--zw-trim)); }
+  .zw-position { margin-bottom: calc(1.4rem - .65 * var(--zw-trim)); }
+  .zw-email-list { margin-bottom: calc(1.25rem - .65 * var(--zw-trim)); }
+  .zw-profile-links { gap: calc(.35rem - .15 * var(--zw-trim)); }
+  .zw-profile-footer { padding-top: calc(2.35rem - 1.25 * var(--zw-trim)); }
+}
+
+@media (min-width: 901px) and (max-height: 580px) {
+  /* Keep the portrait and the name the same width even on very short laptops. */
+  .zw-home h1 { font-size: 2rem; }
 }
 
 @media (max-width: 900px) {
+  html { scrollbar-gutter: stable; }
+
   .zw-page-shell {
     display: block;
     width: min(calc(100% - 2.5rem), 680px);
@@ -459,4 +485,38 @@ body {
     font-size: min(1rem, 2.32cqi);
     text-wrap: balance;
   }
+}
+
+/* The stacked layout otherwise spends most of its first screen on the profile. */
+@media (max-width: 900px) and (max-height: 1150px) {
+  .zw-page-shell {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "portrait identity" "portrait email" "portrait nav" "content content" "credits credits";
+    gap: 0 clamp(.75rem, 3vw, 1.35rem);
+    width: min(calc(100% - 2rem), 680px);
+    padding-block: clamp(.5rem, 1.2vh, 1.2rem);
+  }
+  .zw-profile { display: contents; }
+  .zw-headshot-frame {
+    grid-area: portrait;
+    width: clamp(4.1rem, 19vw, 7.25rem);
+    margin: 0; align-self: center;
+  }
+  .zw-profile header { grid-area: identity; text-align: left; }
+  .zw-home h1 { font-size: clamp(1.4rem, 6vw, 1.8rem); margin-bottom: .22rem; }
+  .zw-position { margin-bottom: 0; font-size: .94rem; line-height: 1.3; }
+  .zw-email-list { grid-area: email; align-items: start; margin: .18rem 0 0; font-size: .86rem; }
+  .zw-profile-links { grid-area: nav; flex-direction: row; gap: .9rem; align-items: center; }
+  .zw-research { grid-area: content; border-top: 1px solid var(--zw-rule); margin-top: .5rem; padding-top: .8rem; }
+  .zw-profile-footer { grid-area: credits; margin-top: .75rem; padding: 0; text-align: start; }
+  .zw-bio { margin-bottom: .7rem; line-height: 1.45; }
+  .zw-section-title { margin: 0 0 .54rem; padding-bottom: .35rem; }
+  .zw-research section + section { margin-top: .82rem; }
+  .zw-paper:not(:last-child) { margin-bottom: .65rem; }
+  .zw-paper h3 { margin-bottom: .12rem; line-height: 1.35; }
+  .zw-paper-note { font-size: .9375rem; line-height: 1.4; }
+  .zw-paper-actions { margin-top: .12rem; font-size: .86rem; column-gap: .48rem; }
+  .zw-paper p { margin-bottom: .12rem; }
+  .zw-course-list li + li { margin-block-start: .45rem; }
 }
